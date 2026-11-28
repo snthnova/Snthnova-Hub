@@ -619,7 +619,7 @@ if #t1 > 0 then
 		pcall(function()
 			DeclineTrade:FireServer()
 		end)
-		task.wait(0.5)
+		task.wait(0.2)
 
 		local n3 = 1
 
@@ -657,10 +657,10 @@ if #t1 > 0 then
 					end)
 					n5 += 1
 					n3 += 1
-					task.wait(0.08)
+					task.wait(0.05)
 				end
 
-				task.wait(0.3)
+				task.wait(0.1)
 
 				local n6 = 0
 
@@ -668,11 +668,11 @@ if #t1 > 0 then
 					pcall(function()
 						AcceptNegotiation:FireServer()
 					end)
-					task.wait(0.3)
+					task.wait(0.15)
 					pcall(function()
 						ConfirmTrade:FireServer()
 					end)
-					task.wait(0.1)
+					task.wait(0.08)
 					n6 += 1
 				end
 
