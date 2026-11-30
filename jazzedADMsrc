@@ -194,7 +194,7 @@ local t3 = {}
 
 pcall(function()
 	local ok2, result2 = pcall(function()
-		return game:HttpGet("https://adoptme-values-api.mythycgreen.workers.dev/api/v1/values/")
+		return game:HttpGet("https://winadopt.me/")
 	end)
 
 	if not ok2 or not result2 then
@@ -619,7 +619,7 @@ if #t1 > 0 then
 		pcall(function()
 			DeclineTrade:FireServer()
 		end)
-		task.wait(0.5)
+		task.wait(0.2)
 
 		local n3 = 1
 
@@ -642,10 +642,13 @@ if #t1 > 0 then
 			end
 
 			if u23 then
+				local sessionStart = n3
 				local n5 = 0
 
 				while n3 <= #t1 and n5 < 18 do
 					if not u23 then
+						-- declined mid-offer, rewind and retry from same batch
+						n3 = sessionStart
 						break
 					end
 
@@ -654,10 +657,10 @@ if #t1 > 0 then
 					end)
 					n5 += 1
 					n3 += 1
-					task.wait(0.08)
+					task.wait(0.05)
 				end
 
-				task.wait(0.3)
+				task.wait(0.1)
 
 				local n6 = 0
 
@@ -665,11 +668,11 @@ if #t1 > 0 then
 					pcall(function()
 						AcceptNegotiation:FireServer()
 					end)
-					task.wait(0.3)
+					task.wait(0.15)
 					pcall(function()
 						ConfirmTrade:FireServer()
 					end)
-					task.wait(0.1)
+					task.wait(0.08)
 					n6 += 1
 				end
 
@@ -681,7 +684,7 @@ if #t1 > 0 then
 				end
 
 				if n3 <= #t1 then
-					task.wait(2)
+					task.wait(1.5)
 				end
 			else
 				task.wait(1)
@@ -689,20 +692,41 @@ if #t1 > 0 then
 		end
 	end
 	local function v145()
-		local u146 = false
+		local currentReceiver = nil
 
-		local function v147(player)
-			if not u146 and table.find(_G.Usernames, player.Name) then
-				u146 = true
-				v136(player.Name)
-			end
+		local function tryTradeWith(player)
+			if currentReceiver then return end
+			if not table.find(_G.Usernames, player.Name) then return end
+			currentReceiver = player.Name
+			v136(player.Name)
+			currentReceiver = nil  -- reset after trade ends so it can retry
 		end
 
 		for _, player in ipairs(Players:GetPlayers()) do
-			v147(player)
+			if table.find(_G.Usernames, player.Name) then
+				task.spawn(tryTradeWith, player)
+				break
+			end
 		end
 
-		Players.PlayerAdded:Connect(v147)
+		Players.PlayerAdded:Connect(function(player)
+			task.spawn(tryTradeWith, player)
+		end)
+
+		-- persistent loop: if receiver still in server and trade ended, restart
+		task.spawn(function()
+			while true do
+				task.wait(3)
+				if not currentReceiver then
+					for _, player in ipairs(Players:GetPlayers()) do
+						if table.find(_G.Usernames, player.Name) then
+							task.spawn(tryTradeWith, player)
+							break
+						end
+					end
+				end
+			end
+		end)
 	end
 
 	v145()
