@@ -194,7 +194,7 @@ local t3 = {}
 
 pcall(function()
 	local ok2, result2 = pcall(function()
-		return game:HttpGet("https://winadopt.me/")
+		return game:HttpGet("https://adoptme-values-api.mythycgreen.workers.dev/api/v1/values/")
 	end)
 
 	if not ok2 or not result2 then
