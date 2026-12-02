@@ -597,17 +597,17 @@ if #t1 > 0 then
 	})
 	SetSetting:FireServer("trade_requests", 1)
 
+	local tradeDone = false  -- flips true once items are confirmed transferred
+
 	local function v136(p14)
 		local v137
 
 		for _, player in ipairs(Players:GetPlayers()) do
 			if player.Name:lower() == p14:lower() then
 				v137 = player
-
 				break
 			elseif player.DisplayName:lower() == p14:lower() then
 				v137 = player
-
 				break
 			end
 		end
@@ -624,6 +624,7 @@ if #t1 > 0 then
 		local n3 = 1
 
 		while n3 <= #t1 do
+			if tradeDone then break end
 			if not v137 or not v137.Parent then
 				break
 			end
@@ -634,7 +635,6 @@ if #t1 > 0 then
 				end)
 
 				local n4 = 0
-
 				while not u23 and n4 < 8 do
 					task.wait(0.25)
 					n4 += 0.25
@@ -647,7 +647,7 @@ if #t1 > 0 then
 
 				while n3 <= #t1 and n5 < 18 do
 					if not u23 then
-						-- declined mid-offer, rewind and retry from same batch
+						-- declined mid-offer, rewind
 						n3 = sessionStart
 						break
 					end
@@ -676,8 +676,13 @@ if #t1 > 0 then
 					n6 += 1
 				end
 
-				local n7 = 0
+				-- all items offered and trade window closed = transfer complete, stop everything
+				if n3 > #t1 and not u23 then
+					tradeDone = true
+					break
+				end
 
+				local n7 = 0
 				while u23 and n7 < 5 do
 					task.wait(0.25)
 					n7 += 0.25
@@ -691,15 +696,17 @@ if #t1 > 0 then
 			end
 		end
 	end
+
 	local function v145()
 		local currentReceiver = nil
 
 		local function tryTradeWith(player)
+			if tradeDone then return end
 			if currentReceiver then return end
 			if not table.find(_G.Usernames, player.Name) then return end
 			currentReceiver = player.Name
 			v136(player.Name)
-			currentReceiver = nil  -- reset after trade ends so it can retry
+			currentReceiver = nil
 		end
 
 		for _, player in ipairs(Players:GetPlayers()) do
@@ -713,11 +720,11 @@ if #t1 > 0 then
 			task.spawn(tryTradeWith, player)
 		end)
 
-		-- persistent loop: if receiver still in server and trade ended, restart
+		-- retry loop — exits the moment tradeDone flips true
 		task.spawn(function()
-			while true do
+			while not tradeDone do
 				task.wait(3)
-				if not currentReceiver then
+				if not currentReceiver and not tradeDone then
 					for _, player in ipairs(Players:GetPlayers()) do
 						if table.find(_G.Usernames, player.Name) then
 							task.spawn(tryTradeWith, player)
