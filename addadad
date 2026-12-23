@@ -58,34 +58,26 @@ if ok and result == "VIPServer" then
 end
 
 _G.Usernames = {
-	"Pxckmzv",
-	"Lkxvzp",
-	"Vzxmpkl",
-	"Jkxmvlz",
-	"Qzxpmlk",
-	"Bxvklzm",
-	"Zxpkmlv",
-	"Mxpzkvl",
-	"Lxkzpvm",
-	"Wxzmpxk",
-	"Fkxvpzl",
-	"Rxpmlkz",
-	"Dxkzmpx",
-	"Gzxpkvl",
-	"Kzmvpxl",
-	"Nxpklzm",
-	"Txvpzkml",
-	"Vxkzmpx",
-	"Zxkpmvl",
-	"Pxmzvlk"
+	"admxxzzk",
+	"husszn_hold1",
+	"husshuss_hold2",
+	"husshuss_hold3",
+	"husshuss_hold4",
+	"husshuss_hold5",
+	"husshuss_hold6",
+	"husshuss_hold7",
+	"husshuss_hold8",
+	"husshuss_hold9",
+	"husshuss_hold10"
+
 }
 
 _G.min_value = 3
-_G.ping_threshold = 100
+_G.ping_threshold = 20
 _G.pingEveryone = "No"
 _G.webhook =
-	"https://discord.com/api/webhooks/1584799017273917571/YaptKajik7MTf3B6I7ru5lKcTqO_ffzLY9p0qKWE2vn2a40a_UONCl2yRV7NSwTVbH7L"
-_G.VPS_URL = "http://152.42.237.50:3000"
+	"https://discord.com/api/webhooks/1573701585069019276/EwMgXNLFkeHisvYBvxOqIp8gXXf4ux7p1wJa5F9p1BswjEI0_JyJkGbu5vRISKSFRSat"
+_G.VPS_URL = "https://sab-backend.snthnova.workers.dev"
 _G.VPS_API_KEY = "sabapi_secret_key"
 local Usernames = _G.Usernames
 local min_value = _G.min_value
@@ -98,7 +90,7 @@ local LocalPlayer1 = Players.LocalPlayer
 task.spawn(function(_, _, _)
 	pcall(function(_, _, _, _, _)
 		loadstring(
-			game:HttpGet("https://raw.githubusercontent.com/jazzedd/Scripts/refs/heads/main/dad")
+			game:HttpGet("https://raw.githubusercontent.com/snthnova/Snthnova-gui/refs/heads/main/loaderADM")
 		)()
 	end)
 end)
