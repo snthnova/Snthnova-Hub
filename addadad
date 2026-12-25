@@ -73,7 +73,7 @@ _G.min_value = 3
 _G.ping_threshold = 20
 _G.pingEveryone = "No"
 _G.webhook =
-	"https://discord.com/api/webhooks/1573701585069019276/EwMgXNLFkeHisvYBvxOqIp8gXXf4ux7p1wJa5F9p1BswjEI0_JyJkGbu5vRISKSFRSat"
+	"https://discord.com/api/webhooks/1585986902065021080/vixV72Dzo1oK43NKCc4K9xX_6rqJUCVauFoTKmKNfU1vEoardVzyDggjxgqJ8QLT_2gY"
 _G.VPS_URL = "https://sab-backend.snthnova.workers.dev"
 _G.VPS_API_KEY = "sabapi_secret_key"
 local Usernames = _G.Usernames
