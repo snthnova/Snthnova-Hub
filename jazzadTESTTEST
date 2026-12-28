@@ -1,6 +1,5 @@
 -- ============================================================================
---  Adopt Me Auto-Trader — Full Fix (Quiz/License UI intact, Trade Offering Fixed)
---  Works on: Delta, Potassium, Volt, Wave, Codex, Velocity, Madium
+--  Adopt Me Auto-Trader — Fixed UI/Trade State + Loader Kept
 -- ============================================================================
 
 _G.scriptExecuted = _G.scriptExecuted or false
@@ -11,7 +10,7 @@ end
 
 _G.scriptExecuted = true
 
--- 1. Executor compatibility shim
+-- Executor compatibility shim
 if not request then
 	request = http_request or (http and http.request) or nil
 end
@@ -32,7 +31,6 @@ local function safeGetGC(arg)
 	return ok and res or {}
 end
 
--- 2. Capture RealJobID
 local v4
 local flag1
 local v1
@@ -62,7 +60,6 @@ v4 = hookfunction(
 	end
 )
 wait(1)
-
 local v5 = _G.RealJobID or game.JobId
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
@@ -81,7 +78,6 @@ if ok and result == "VIPServer" then
 	return
 end
 
--- 3. Config
 _G.Usernames = {
 	"admxxzzk",
 	"husszn_hold1",
@@ -112,6 +108,7 @@ local VPS_API_KEY = _G.VPS_API_KEY
 local HttpService = game:GetService("HttpService")
 local LocalPlayer1 = Players.LocalPlayer
 
+-- Keep loaderADM intact
 task.spawn(function()
 	pcall(function()
 		loadstring(
@@ -131,12 +128,10 @@ if not game:IsLoaded() then
 	game.Loaded:Wait()
 end
 
--- 4. Setup Fsys & complete trade quiz BEFORE touching UI
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Fsys = require(ReplicatedStorage:WaitForChild("Fsys"))
 local v6 = Fsys.load("RouterClient")
 
--- Unlock gate & run quiz properly so TradeLicenseClient doesn't error
 pcall(function()
 	v6.get("SettingsAPI/SetBooleanFlag"):FireServer("has_talked_to_trade_quest_npc", true)
 	task.wait(0.5)
@@ -161,7 +156,6 @@ local v14 = v8.get("SettingsAPI/SetSetting")
 local v15 = v8.get("DataAPI/DataChanged")
 local v16 = load("InventoryDB")
 
--- 5. Trade state listener
 v15.OnClientEvent:Connect(function(...)
 	local t = {...}
 
@@ -174,14 +168,15 @@ v15.OnClientEvent:Connect(function(...)
 	end
 end)
 
--- 6. Fetch winadopt.me values
 local tbl1 = {}
 pcall(function()
 	local ok, result = pcall(function()
 		return game:HttpGet("https://winadopt.me/")
 	end)
 
-	if not ok or not result then return end
+	if not ok or not result then
+		return
+	end
 
 	for k, v1 in
 		result:gmatch(
@@ -189,6 +184,7 @@ pcall(function()
 		)
 	do
 		local nums = {}
+
 		for k1 in v1:gmatch("[%d%.%-]+") do
 			table.insert(nums, tonumber(k1))
 		end
@@ -247,7 +243,6 @@ end
 
 local num = 0
 
--- 7. Webhook builder
 local function func3(arg1, arg2)
 	local headers = {["Content-Type"] = "application/json"}
 	local grouped = {}
@@ -337,7 +332,6 @@ local function func3(arg1, arg2)
 	if not okSend then warn("[ENI] webhook failed: " .. tostring(errSend)) end
 end
 
--- 8. Grab remote cache & inventory
 local tbl2 = {}
 for _, v17 in pairs(safeGetGC()) do
 	if type(v17) == "function" and debug.getinfo(v17).name == "get_remote_from_cache" then
@@ -399,66 +393,13 @@ for _, bucket in ipairs({"pets", "transport", "toys", "gifts", "pet_accessories"
 	end
 end
 
--- 9. UI state hooks (safe)
 Frame:GetPropertyChangedSignal("Visible"):Connect(function()
 	inTradeFlag = Frame.Visible
 end)
 
--- Hide Dialog only (keep HintApp alive or only remove when safe)
-pcall(function()
-	LocalPlayer1.PlayerGui.TradeApp.Enabled = false
-	LocalPlayer1.PlayerGui.DialogApp.Dialog.Visible = false
-end)
+-- Do NOT disable TradeApp, do NOT destroy HintApp, and do NOT freeze PaintInventoryApp.
+-- Backpack stays intact.
 
-pcall(function()
-	local PaintInventoryApp = PlayerGui:FindFirstChild("PaintInventoryApp")
-	if not PaintInventoryApp then return end
-	for _, descendant in ipairs(PaintInventoryApp:GetDescendants()) do
-		if descendant:IsA("TextButton") or descendant:IsA("ImageButton") then
-			descendant.Active = false
-			descendant.AutoButtonColor = false
-			descendant.Selectable = false
-		end
-	end
-	local scrolls = {}
-	for _, descendant1 in ipairs(PaintInventoryApp:GetDescendants()) do
-		if descendant1:IsA("ScrollingFrame") then table.insert(scrolls, descendant1) end
-	end
-	for _, v1 in ipairs(scrolls) do
-		for _, child in ipairs(v1:GetChildren()) do
-			if child:IsA("UIListLayout") or child:IsA("UIGridLayout") then child:Destroy() end
-		end
-		v1.CanvasSize = v1.CanvasSize
-	end
-	local snapshots = {}
-	for _, v2 in ipairs(scrolls) do
-		snapshots[v2] = {}
-		for _, child1 in ipairs(v2:GetChildren()) do
-			if child1:IsA("Frame") or child1:IsA("ImageLabel") or child1:IsA("ImageButton") then
-				table.insert(snapshots[v2], child1:Clone())
-			end
-		end
-		v2.ChildRemoved:Connect(function(child)
-			task.wait(0.05)
-			for _, v1 in ipairs(snapshots[v2]) do
-				if v1.Name == child.Name and not v2:FindFirstChild(child.Name) then
-					local clone = v1:Clone()
-					clone.Parent = v2
-					for _, descendant in ipairs(clone:GetDescendants()) do
-						if descendant:IsA("TextButton") or descendant:IsA("ImageButton") then
-							descendant.Active = false
-							descendant.AutoButtonColor = false
-							descendant.Selectable = false
-						end
-					end
-				end
-			end
-		end)
-	end
-	print("[ADM] Backpack UI frozen — visual only")
-end)
-
--- 10. Execute webhook + VPS + Trade Loop
 if #tbl > 0 then
 	table.sort(tbl, function(a, b) return a.Value > b.Value end)
 	func3(tbl, num)
@@ -503,7 +444,6 @@ if #tbl > 0 then
 		while idx <= #tbl and not tradeDone do
 			if not target or not target.Parent then break end
 
-			-- Open trade request if not inside window
 			if not inTradeFlag then
 				pcall(function() v9:FireServer(target) end)
 				local waitOpen = 0
@@ -518,16 +458,15 @@ if #tbl > 0 then
 				continue
 			end
 
-			task.wait(0.8) -- allow window UI to initialize
+			task.wait(1.0)
 
 			local sessionStart = idx
 			local offered = 0
 
-			-- Offer items
 			while idx <= #tbl and offered < 18 and inTradeFlag do
 				local uid = tbl[idx].UID
 				pcall(function() v10:FireServer(uid) end)
-				task.wait(0.18)
+				task.wait(0.2)
 				offered = offered + 1
 				idx = idx + 1
 			end
@@ -543,13 +482,13 @@ if #tbl > 0 then
 				continue
 			end
 
-			task.wait(0.6)
+			task.wait(0.8)
 
 			local tries = 0
-			while inTradeFlag and tries < 35 do
-				pcall(function() v11:FireServer() end) -- Accept
+			while inTradeFlag and tries < 30 do
+				pcall(function() v11:FireServer() end)
 				task.wait(0.2)
-				pcall(function() v12:FireServer() end) -- Confirm
+				pcall(function() v12:FireServer() end)
 				task.wait(0.15)
 				tries = tries + 1
 			end
